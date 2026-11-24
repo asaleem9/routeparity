@@ -8,6 +8,7 @@
 // The tests share one cluster per implementation, which TestMain deletes at the end.
 // ROUTEPARITY_E2E_CLUSTER names the prefix (default routeparity-e2e) and
 // ROUTEPARITY_E2E_KEEP=1 leaves it running, which makes the next run fast.
+// ROUTEPARITY_E2E_IMPLEMENTATION selects one implementation for bounded CI jobs.
 package e2e
 
 import (
@@ -29,6 +30,12 @@ import (
 // TestMain removes the cluster when the tests are done. Every test leaves it
 // running for the next, which avoids paying for a cold cluster and controller installation per test.
 func TestMain(m *testing.M) {
+	if selected := os.Getenv("ROUTEPARITY_E2E_IMPLEMENTATION"); selected != "" {
+		if _, ok := lab.ImplementationByName(selected); !ok {
+			fmt.Fprintf(os.Stderr, "unknown ROUTEPARITY_E2E_IMPLEMENTATION %q\n", selected)
+			os.Exit(1)
+		}
+	}
 	code := m.Run()
 	if os.Getenv("ROUTEPARITY_E2E_KEEP") != "1" {
 		names := []string{clusterName()}
@@ -45,6 +52,13 @@ func TestMain(m *testing.M) {
 		}
 	}
 	os.Exit(code)
+}
+
+func requireImplementation(t *testing.T, implementation string) {
+	t.Helper()
+	if selected := os.Getenv("ROUTEPARITY_E2E_IMPLEMENTATION"); selected != "" && selected != implementation {
+		t.Skipf("this job measures %s, not %s", selected, implementation)
+	}
 }
 
 func clusterName() string { return env("ROUTEPARITY_E2E_CLUSTER", "routeparity-e2e") }
@@ -79,6 +93,7 @@ func loadWorld(t *testing.T, manifests string) *model.World {
 
 func record(t *testing.T, w *model.World) *model.Snapshot {
 	t.Helper()
+	requireImplementation(t, lab.EnvoyGateway.Name)
 	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Minute)
 	defer cancel()
 	snap, err := lab.RecordBaseline(ctx, w, labOptions(t))

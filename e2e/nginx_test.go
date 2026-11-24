@@ -44,6 +44,7 @@ func convertedCandidate(t *testing.T, w *model.World) *lab.Candidate {
 
 func compareImplementation(t *testing.T, w *model.World, c *lab.Candidate, impl lab.Implementation) (*diff.Result, map[string]model.Comparison) {
 	t.Helper()
+	requireImplementation(t, impl.Name)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
 	defer cancel()
 	opts := labOptions(t)

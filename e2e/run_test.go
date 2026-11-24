@@ -31,6 +31,7 @@ func exampleWorld(t *testing.T) *model.World {
 // keyed by request.
 func compare(t *testing.T, w *model.World, candidate *lab.Candidate) map[string]model.Comparison {
 	t.Helper()
+	requireImplementation(t, lab.EnvoyGateway.Name)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
 	defer cancel()
 	base, cand, err := lab.Run(ctx, w, candidate, lab.EnvoyGateway, labOptions(t))

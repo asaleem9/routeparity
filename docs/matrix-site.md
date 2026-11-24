@@ -35,6 +35,10 @@ The deployment job has `pages: write` and `id-token: write`; measurement jobs re
 
 The configured project URL, available after successful deployment, is `https://asaleem9.github.io/routeparity/`. The workflow's deployment output is the authoritative URL.
 
+## Controller verification
+
+The end-to-end CI suite runs one job per implementation. `ROUTEPARITY_E2E_IMPLEMENTATION=istio make e2e` runs just the Istio cases; use `envoy-gateway` or `nginx-gateway-fabric` for the other jobs. An unknown selection fails rather than silently skipping the suite. With no selection, local runs exercise all three.
+
 ## Interpretation
 
 Rows group requests by the rule that generated them. Rejected routes can make several rows differ; this does not isolate each behavior independently. Request evidence shows which fields changed. A rule with no baseline hits is not exercised, and unverified features remain visible even when the observed requests match.
