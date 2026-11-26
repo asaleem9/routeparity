@@ -20,3 +20,13 @@ The original twelve-week milestone plan. Weeks describe deliverables, not calend
 Week 8 adds NGINX Gateway Fabric, per-Gateway proxy selection and readiness, and a scheduled comparison of Envoy Gateway and NGINX Gateway Fabric. Each matrix run retains both the literal-route and ingress2gateway-converted views, controller versions, timestamps, differences and unverified features.
 
 Week 9 adds Istio 1.32.0, a three-column interactive matrix site, and a GitHub Pages deployment job. The site retains fourteen complete measured runs, including raw comparisons and replayable snapshots. Minimal capture-rewrite and regex-portability fixtures support upstream reports. See `matrix-site.md` for publication setup and `upstream-findings.md` for evidence and issue links.
+
+## Session handoff — November 24, 2026
+
+Weeks 8 and 9 are implemented on `week9-istio-pages` in [PR #8](https://github.com/asaleem9/routeparity/pull/8), ready for user review and not merged. Implementation head `f7c8aa9` passes all three controller end-to-end jobs, both Go test versions, lint and release configuration checks. All three measurement jobs and the static site build also pass. End-to-end CI now runs one implementation per runner to avoid exhausting a runner with three kind control planes.
+
+The NGF standard-emitter regex rejection is filed as [ingress2gateway #424](https://github.com/kubernetes-sigs/ingress2gateway/issues/424). Capture-group rewrites remain explicitly unverified by ingress2gateway 1.2.0; the related limitation is already tracked in #411.
+
+Remaining closeout items: user review and merge of PR #8, then confirm the first successful Pages deployment at `https://asaleem9.github.io/routeparity/`. Pages is configured for Actions publishing, but PR deployment is intentionally skipped. Browser visual and interaction QA remains unverified because the browser-control host was unavailable. No release tag has been cut.
+
+The next development milestone is week 10: import ingress-nginx access logs into a replay corpus, resolve the default format's missing host through `$proxy_upstream_name` and Ingress rules, accept JSONL, and provide a GitHub Action. Preserve explicit unverified accounting when a log entry cannot be mapped confidently. Do not merge PRs without user review; leave the unrelated local `claimcheck` cluster alone.

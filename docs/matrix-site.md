@@ -35,6 +35,8 @@ The deployment job has `pages: write` and `id-token: write`; measurement jobs re
 
 The configured project URL, available after successful deployment, is `https://asaleem9.github.io/routeparity/`. The workflow's deployment output is the authoritative URL.
 
+As of November 24, 2026, [PR #8](https://github.com/asaleem9/routeparity/pull/8) is ready for review and remains unmerged. At implementation head `f7c8aa9`, all three measurement jobs and the site build [passed](https://github.com/asaleem9/routeparity/actions/runs/45498708199); deployment was skipped for the PR. Browser visual and interaction QA remains unverified because the browser-control host was unavailable. After merge, confirm the deployment and check both route-source tabs, filters, request details, history selection and raw downloads in the browser.
+
 ## Controller verification
 
 The end-to-end CI suite runs one job per implementation. `ROUTEPARITY_E2E_IMPLEMENTATION=istio make e2e` runs just the Istio cases; use `envoy-gateway` or `nginx-gateway-fabric` for the other jobs. An unknown selection fails rather than silently skipping the suite. With no selection, local runs exercise all three.
