@@ -34,6 +34,10 @@ jobs:
           git diff --exit-code -- go.mod go.sum
       - name: Test
         run: go test -race -cover ./...
+      - name: Test matrix reports
+        run: python3 -m unittest discover -s hack -p 'test_*.py'
+      - name: Check matrix browser script
+        run: node --check web/matrix/app.js
       - name: Build
         run: make build
       - name: Audit the example manifests
@@ -42,10 +46,17 @@ jobs:
         run: ./bin/routeparity audit -f examples/five-behaviours/ --fail-on none
 
   e2e:
-    # Runs the lab against real ingress-nginx in a kind cluster and checks the
-    # behaviours the audit rules are built on.
+    # Each runner hosts one implementation. Three simultaneous control planes
+    # can exhaust a hosted runner before kubeadm initializes the last cluster.
+    name: e2e (${{ matrix.implementation }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        implementation: [envoy-gateway, nginx-gateway-fabric, istio]
+    env:
+      ROUTEPARITY_E2E_IMPLEMENTATION: ${{ matrix.implementation }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
